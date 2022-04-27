@@ -1,7 +1,14 @@
-**Serial form** of a byte sequence (named "input bytes") is a plain text following rules below :
+Every byte sequence can be converted into **serial words**, that are grouped in **serial lines**, that constitute **sections**, that are the body of the **serial form** of the byte sequence.
 
-**1. &ndash;**
-A **serial character** represents a 5-bits sequence according to the following table :
+## Serial words
+
+Every 1, 2 or 3-bytes sequence can be converted into a **serial word**, as shown in the following example.
+
+From the byte pair `0F A1`, written `00001111 10100001` in binary notation :
+1. A trailing bit, called **parity bit**, is added in order to get an even count of `1` : `00001111 10100001 1` ;
+2. Leading `0` are added, if necessary, until the bit count is a multiple of 5, which results in the **word binary form** : `000 00001111 10100001 1` ;
+3. Bits are grouped 5 by 5 : `00000 00111 11010 00011` ;
+4. Each 5-bits group is converted into a character according to the table below to get the serial word : `AH3D`.
 
 |           | ..000 | ..001 | ..010 | ..011 | ..100 | ..101 | ..110 | ..111 |
 |:---------:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|
@@ -10,61 +17,31 @@ A **serial character** represents a 5-bits sequence according to the following t
 | **10...** |  `Q`  |  `R`  |  `S`  |  `T`  |  `U`  |  `V`  |  `W`  |  `X`  |
 | **11...** |  `Y`  |  `Z`  |  `3`  |  `4`  |  `6`  |  `7`  |  `8`  |  `9`  |
 
-**2. &ndash;**
-A **serial word** is a sequence of 2, 4 or 5 serial characters.
-It then represents a sequence of 10, 20 or 25 bits.
+## Serial lines
 
-**3. &ndash;**
-**Core** of a serial word is the largest joint subsequence of the bit sequence represented by this word, so that :
-1. subsequence does not contain sequence last bit ;
-2. subsequence length is a multiple of 8.
+Every numbered byte sequence, from 1 to 60 bytes, can be converted into a **serial line** as follows :
+1. Bytes are grouped 3 by 3 (the last group may contain less than 3 bytes) ;
+2. Byte groups are converted into word binary forms ;
+3. Sequence number and all word binary forms are aligned on last bit and are bitwise-XOR-ed to get the **line checksum** ;
+4. All word binary forms and trailing line checksum are converted into serial words separated with spaces to get the serial line.
 
-**4. &ndash;**
-In a bit sequence represented by a serial word, every bit before the core is `0`.
+## Serial form bodies
 
-**5. &ndash;**
-A bit sequence represented by a serial word has an even number of `1`.
+Every byte sequence can be converted into a **serial form body**, which is a plain text, as follows :
+1. Bytes are grouped 60 by 60 (the last group may contain less than 60 bytes) ;
+2. Groups are sequentially numbered, starting with 0 ;
+3. Numbered groups are converted into serial lines ;
+4. Lines are grouped 25 by 25 to get **sections** (the last section may contain less than 25 lines) ;
+5. A **header line** is added at the top of each section (for example, `(Section 12)` is the 12<sup>th</sup> section header line) to get the serial form body.
 
-**6. &ndash;**
-A serial word represents a byte sequence whose bits are the core of this word.
+## Serial forms
 
-**7. &ndash;**
-A **serial word group** is a sequence of 5 5-characters serial words.
-Word separator is a single space.
+The **serial form** of a byte sequence is a plain text formed as follows :
+1. The opening line : `----------BEGIN HOS FORM----------`,
+2. A line starting with `Content-length: ` followed by the sequence byte count,
+3. An empty line,
+4. The serial form body,
+1. The closing line : `----------END HOS FORM----------`.
 
-**8. &ndash;**
-A **serial line** is a sequence of 4 serial groups.
-Group separator is a triple space.
-
-**9. &ndash;**
-A **paragraph** is a sequence of 5 serial lines.
-Line separator is a single LF or CRLF.
-
-**10. &ndash;**
-A **section header** is the following sequence on a single plain text line :
-* `(Section `,
-* the section number,
-* `)`
-
-**11. &ndash;**
-A **section** is a sequence header followed by 5 paragraphs.
-There are single empty lines between header and first paragraph, and between paragraphs.
-
-**12. &ndash;**
-Sections are sequentially numbered, starting with 1.
-
-**13. &ndash;**
-A **content part** is a sequence of sections, so that :
-1. Last section of the part may contain less than 5 paragraphs ;
-2. Last paragraph of this last section may contain less than 5 serial lines ;
-3. Last line of this last paragraph may contain less than 4 serial word groups ;
-4. Last group of this last line may contain less than 5 serial words ;
-5. Last word of this last serial word group may contain less than 5 characters ;
-6. Section separator is a pair of empty lines.
-
-**14. &ndash;**
-A **serial form** is the following sequence :
-1. a content part, which represents input bytes,
-2. 2 empty lines,
-3. a line of 10 hyphens,
-4. a hash part, which is a partial serial line that represents bytes of the SHA-256 hash of input bytes.
+Further empty lines may be added wherever in the serial form,
+so do further spaces between serial words.
