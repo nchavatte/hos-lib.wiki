@@ -73,7 +73,7 @@ $bytes = [System.Convert]::FromBase64String($b64)
 1. Start a plain text file `serial-form.0.txt` as follows :
 ```
 ----------BEGIN HOS FORM----------
-Content-length: 15124
+Content-length: 1524
 
 (Section 1)
 ```
