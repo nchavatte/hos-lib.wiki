@@ -56,7 +56,7 @@ Y 11000 Z 11001 3 11010 4 11011 Y 11000
 
 4. Convert each 6-bits group into base-64 character and write it on a single line :
 ```
-AEQw IUxy QjS0 Y1z2 hGU4 pW16 xnW8 533+
+AEQw IUxy QlS0 Y1z2 hGU4 pW16 xnW8 533+
 ```
 
 5. Complete `source.0.b64.txt` with this line.
